@@ -738,12 +738,11 @@ softwareupdate --install-rosetta
 # Ver uso de CPU y memoria del proceso
 top -pid $(lsof -t -i:3000)
 
-# Ver logs del servidor en tiempo real
-tail -f dev.log
-
 # Ver logs de produccion
 tail -f server.log
 ```
+
+Los logs de desarrollo se muestran directamente en la terminal donde se ejecuta `bun run dev`.
 
 ---
 
