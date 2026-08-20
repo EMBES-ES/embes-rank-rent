@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Space_Grotesk, Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
+import { CookieConsent } from '@/components/cookie-consent';
+import { AdSenseScript } from '@/components/adsense-script';
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-heading",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-body",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -43,12 +47,19 @@ export const metadata: Metadata = {
     siteName: "EMBES",
     locale: "es_ES",
     type: "website",
+    images: [{
+      url: "/hero-profesionales.png",
+      width: 1344,
+      height: 768,
+      alt: "EMBES — Directorio de profesionales verificados en España",
+    }],
   },
   twitter: {
     card: "summary_large_image",
     title: "EMBES · Directorio de Profesionales Verificados",
     description:
       "Encuentra profesionales verificados cerca de ti en toda España.",
+    images: ["/hero-profesionales.png"],
   },
   robots: {
     index: true,
@@ -107,7 +118,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${spaceGrotesk.variable} ${inter.variable} font-sans antialiased bg-background text-foreground`}
       >
         <ThemeProvider
           attribute="class"
@@ -115,8 +126,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange={false}
         >
+          <AdSenseScript />
           {children}
           <Toaster />
+          <CookieConsent />
         </ThemeProvider>
       </body>
     </html>

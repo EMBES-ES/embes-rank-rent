@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -50,6 +51,8 @@ import {
   clusters,
 } from "@/lib/data";
 import type { Service, Location } from "@/lib/data";
+import { AdUnit } from "@/components/ad-unit";
+import { AD_SLOTS } from "@/lib/ads-config";
 import {
   generateMeta,
   generateIntro,
@@ -103,7 +106,21 @@ export async function generateMetadata({ params }: SlugProps): Promise<Metadata>
     return {
       title: meta.title,
       description: meta.description,
-      openGraph: { title: meta.title, description: meta.description, type: "website" },
+      openGraph: {
+        title: meta.title,
+        description: meta.description,
+        type: "website",
+        images: [{
+          url: "/servicio-local.png",
+          width: 1344,
+          height: 768,
+          alt: `${service.shortName} en ${loc.name} — Profesionales verificados EMBES`,
+        }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        images: ["/servicio-local.png"],
+      },
       alternates: { canonical: `https://embes.es/${service.slug}/${loc.slug}` },
     };
   }
@@ -116,7 +133,21 @@ export async function generateMetadata({ params }: SlugProps): Promise<Metadata>
     return {
       title: meta.title,
       description: meta.description,
-      openGraph: { title: meta.title, description: meta.description },
+      openGraph: {
+        title: meta.title,
+        description: meta.description,
+        type: "website",
+        images: [{
+          url: "/ciudad-espana.png",
+          width: 1344,
+          height: 768,
+          alt: `Profesionales verificados en ${loc.name} — Directorio EMBES`,
+        }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        images: ["/ciudad-espana.png"],
+      },
       alternates: { canonical: `https://embes.es/${loc.slug}` },
     };
   }
@@ -216,16 +247,34 @@ function ServiceLocationPage({ service, location }: { service: Service; location
           {/* H1 + Intro */}
           <section aria-labelledby="hero-h1" className="py-12 lg:py-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <h1
-                id="hero-h1"
-                className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
-              >
-                {service.shortName} en {location.name}{" "}
-                <span className="text-primary">— Profesionales Verificados</span>
-              </h1>
-              <p className="mt-6 text-lg text-muted-foreground max-w-3xl leading-relaxed">
-                {intro}
-              </p>
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 items-center">
+                {/* Text content */}
+                <div className="lg:col-span-3">
+                  <h1
+                    id="hero-h1"
+                    className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
+                  >
+                    {service.shortName} en {location.name}{" "}
+                    <span className="text-primary">— Profesionales Verificados</span>
+                  </h1>
+                  <p className="mt-6 text-lg text-muted-foreground max-w-3xl leading-relaxed">
+                    {intro}
+                  </p>
+                </div>
+                {/* Hero Image */}
+                <div className="lg:col-span-2 overflow-hidden rounded-xl">
+                  <Image
+                    src="/servicio-local.png"
+                    alt={`${service.shortName} profesional trabajando en ${location.name}, ${location.province} (${location.community})`}
+                    title={`${service.shortName} en ${location.name} — Profesionales verificados EMBES`}
+                    width={1344}
+                    height={768}
+                    className="w-full h-auto object-cover rounded-xl"
+                    fetchPriority="high"
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                  />
+                </div>
+              </div>
             </div>
           </section>
 
@@ -264,6 +313,11 @@ function ServiceLocationPage({ service, location }: { service: Service; location
               </div>
             </div>
           </section>
+
+          {/* Ad: after benefits */}
+          <div className="max-w-4xl mx-auto">
+            <AdUnit slot={AD_SLOTS.SERVICE_BENEFITS} />
+          </div>
 
           {/* Main Content 2-col */}
           <section aria-labelledby="content-h2" className="py-12 lg:py-16">
@@ -359,6 +413,11 @@ function ServiceLocationPage({ service, location }: { service: Service; location
               </div>
             </div>
           </section>
+
+          {/* Ad: after FAQ */}
+          <div className="max-w-4xl mx-auto">
+            <AdUnit slot={AD_SLOTS.SERVICE_FAQ} />
+          </div>
 
           {/* Related Locations */}
           {nearbyLocations.length > 0 && (
@@ -465,26 +524,44 @@ function LocationHubPage({ location }: { location: Location }) {
         {/* Header */}
         <section aria-labelledby="loc-h1" className="py-12 lg:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                <MapPin className="size-5 text-primary" />
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {location.province} · {location.community}
-              </span>
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 items-center">
+              {/* Text content */}
+              <div className="lg:col-span-3">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                    <MapPin className="size-5 text-primary" />
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {location.province} · {location.community}
+                  </span>
+                </div>
+                <h1
+                  id="loc-h1"
+                  className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
+                >
+                  {location.name}{" "}
+                  <span className="text-primary">
+                    — Directorio de Profesionales Verificados
+                  </span>
+                </h1>
+                <p className="mt-6 text-lg text-muted-foreground max-w-3xl leading-relaxed">
+                  {generateLocationIntro(location)}
+                </p>
+              </div>
+              {/* City Image */}
+              <div className="lg:col-span-2 overflow-hidden rounded-xl">
+                <Image
+                  src="/ciudad-espana.png"
+                  alt={`Vista de ${location.name}, ${location.province} (${location.community}) — Ciudad con profesionales verificados EMBES`}
+                  title={`Directorio de profesionales en ${location.name} — EMBES`}
+                  width={1344}
+                  height={768}
+                  className="w-full h-auto object-cover rounded-xl"
+                  fetchPriority="high"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                />
+              </div>
             </div>
-            <h1
-              id="loc-h1"
-              className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
-            >
-              {location.name}{" "}
-              <span className="text-primary">
-                — Directorio de Profesionales Verificados
-              </span>
-            </h1>
-            <p className="mt-6 text-lg text-muted-foreground max-w-3xl leading-relaxed">
-              {generateLocationIntro(location)}
-            </p>
           </div>
         </section>
 
@@ -535,6 +612,11 @@ function LocationHubPage({ location }: { location: Location }) {
             </div>
           </div>
         </section>
+
+        {/* Ad: after service grid */}
+        <div className="max-w-4xl mx-auto">
+          <AdUnit slot={AD_SLOTS.LOCATION_SERVICES} />
+        </div>
 
         {/* Service Clusters */}
         <section aria-labelledby="clusters-h2" className="py-12 lg:py-16">

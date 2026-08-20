@@ -436,6 +436,7 @@ function generateStructuredData(
         "@type": "Service",
         name: `${service.shortName} en ${location.name}`,
         description: service.description,
+        image: "https://embes.es/servicio-local.png",
         provider: {
           "@type": "Organization",
           name: "EMBES",

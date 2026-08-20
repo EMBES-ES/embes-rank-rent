@@ -86,7 +86,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/"
+                  href="/aviso-legal"
                   className="text-sm text-muted-foreground hover:text-primary transition-colors"
                 >
                   Aviso legal
@@ -94,10 +94,18 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/"
+                  href="/politica-privacidad"
                   className="text-sm text-muted-foreground hover:text-primary transition-colors"
                 >
                   Política de privacidad
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/politica-cookies"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Política de cookies
                 </Link>
               </li>
             </ul>

@@ -200,3 +200,72 @@ Stage Summary:
 - Footer links are real, clickable, accessible
 - Navigation works in both SPA mode and real routing mode
 - Verified via agent-browser: home SPA nav, theme toggle, /castellon hub, /cerrajeros/castellon landing page
+---
+Task ID: font-change
+Agent: Main Agent
+Task: Change all titles to Space Grotesk and body text to Inter fonts
+
+Work Log:
+- Read layout.tsx: identified Geist + Geist_Mono as current fonts
+- Read globals.css: identified --font-sans and --font-mono mapped to Geist variables
+- Updated layout.tsx: replaced Geist/Geist_Mono imports with Space_Grotesk/Inter from next/font/google
+- Updated globals.css: mapped --font-sans and --font-mono to var(--font-body) (Inter)
+- Added CSS rule in @layer base: h1-h6 use var(--font-heading) (Space Grotesk)
+- Fixed circular reference bug: removed --font-heading from @theme inline block
+- Ran lint: 0 errors
+- Browser verification: h1/h2 = Space Grotesk, body/p = Inter
+
+Stage Summary:
+- Two files modified: src/app/layout.tsx, src/app/globals.css
+- Titles (h1-h6) now use Space Grotesk, body text uses Inter
+- Both loaded via next/font/google with display: swap for performance
+- Browser-verified: computed font-family correct on all elements
+---
+Task ID: fix-search
+Agent: Main Agent
+Task: Fix the non-functional search bar on the homepage
+
+Work Log:
+- Identified the problem: form had onSubmit=(e) => e.preventDefault() with no state, no navigation, no autocomplete
+- Created /src/components/search-bar.tsx as a 'use client' component with:
+  - State for service and location queries
+  - useMemo-based fuzzy autocomplete suggestions (no setState-in-effect lint error)
+  - Normalized string matching (NFD accent removal, case-insensitive)
+  - Scored ranking: prefers starts-with, then shorter strings, then substring match
+  - Keyboard navigation (ArrowUp/Down/Enter/Escape) for accessibility
+  - Click-outside-to-close dropdowns
+  - ARIA attributes: role=search, role=listbox, role=option, aria-expanded, aria-activedescendant
+  - Navigation logic: service+location → /{service}/{location}, location-only → /{location}, service-only → /{service}/{first-location}
+- Updated home-view.tsx to import and render <SearchBar /> instead of the dead form
+- Removed unused Search, MapPin, Input imports from home-view.tsx
+
+Stage Summary:
+- New file: src/components/search-bar.tsx (client component, ~220 lines)
+- Modified: src/components/views/home-view.tsx (replaced dead form with <SearchBar />)
+- Lint: 0 errors, 0 warnings
+- Browser verified: type 'cerra' → select Cerrajeros → type 'valen' → select València → click Buscar → navigates to /cerrajeros/valencia correctly
+- Dev log: 0 errors
+---
+Task ID: adsense-integration
+Agent: Main Agent
+Task: Add Google AdSense ads for monetization (not excessive)
+
+Work Log:
+- Added AdSense async script to layout.tsx <head> with ca-pub-9454248532693119
+- Created /src/components/ad-unit.tsx — reusable client component with:
+  - Type-safe window.adsbygoogle.push (no eslint-disable any)
+  - Guard against double-push with useRef
+  - Returns null if slot is empty string (allows hiding ads per slot)
+  - Supports auto/rectangle/horizontal/vertical formats
+- Created /src/lib/ads-config.ts — centralized slot IDs with placeholder values
+- Placed 2 ads on homepage: below hero, between services and locations
+- Placed 2 ads on service-location pages: after benefits, after FAQ
+- Placed 1 ad on location hub pages: after services grid
+- Lint: 0 errors, 0 warnings
+- Browser verified: 2 ads on homepage, 2 on service-location, 1 on location hub
+
+Stage Summary:
+- 3 new files: ad-unit.tsx, ads-config.ts, layout.tsx (modified)
+- 2 modified files: home-view.tsx, [...slug]/page.tsx
+- Total: 5 ad placements (2+2+1) across 3 page types — not excessive
+- User must replace XXXXXXX slot IDs in ads-config.ts with real AdSense ad unit IDs
