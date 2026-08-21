@@ -59,7 +59,7 @@ function ServiceCard({ service }: { service: Service }) {
   const cities = getTopCitiesForService(service.slug)
 
   return (
-    <article>
+    <article id={service.slug} className="scroll-mt-20">
       <Card className="card-hover transition-all duration-200 h-full">
         <CardHeader>
           {Icon && <Icon className="text-primary h-6 w-6" />}
@@ -71,7 +71,7 @@ function ServiceCard({ service }: { service: Service }) {
             <Accordion type="single" collapsible className="mt-4">
               <AccordionItem value="disponibilidad" className="border-b-0">
                 <AccordionTrigger className="text-muted-foreground text-sm py-2 hover:no-underline">
-                  Ver disponibilidad local
+                  Ver localidades
                 </AccordionTrigger>
                 <AccordionContent>
                   <ul className="space-y-1.5">
@@ -106,23 +106,20 @@ export function ServiciosView() {
         </h1>
         <div className="max-w-3xl space-y-4">
           <p className="text-muted-foreground text-base">
-            En EMBES cada profesional ha superado un riguroso proceso de
-            verificación antes de aparecer en nuestro directorio.
-            Comprobamos titulaciones, seguros de responsabilidad civil,
-            experiencia mínima y valoraciones reales de clientes
-            anteriores para garantizar un servicio de calidad contrastada.
+            EMBES gestiona solicitudes para servicios del hogar, salud,
+            formación y bienestar. Cada especialidad enlaza a páginas locales
+            donde puedes explicar qué necesitas y pedir que busquemos una
+            opción adecuada en la zona.
           </p>
           <p className="text-muted-foreground text-base">
-            Nuestra selección no se basa en publicidad pagada: solo los
-            profesionales que cumplen nuestros estándares de excelencia
-            forman parte del catálogo. Esto te permite comparar,
-            solicitar presupuestos sin compromiso y elegir con total
-            tranquilidad al profesional que mejor se adapte a tus necesidades.
+            La cobertura de una especialidad no implica que exista un
+            profesional disponible en todo momento. Cuando no hay nadie
+            asignado, la página lo indica y permite iniciar una búsqueda sin
+            compromiso.
           </p>
           <p className="text-muted-foreground text-sm">
-            Explora las especialidades a continuación y descubre
-            profesionales verificados disponibles en las principales ciudades de
-            España.
+            Explora las especialidades y elige una localidad para enviar una
+            solicitud concreta.
           </p>
         </div>
       </header>

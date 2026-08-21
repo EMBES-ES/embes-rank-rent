@@ -55,27 +55,27 @@ const iconMap: Record<string, LucideIcon> = {
 const trustItems = [
   {
     icon: ShieldCheck,
-    title: "Profesionales Verificados",
+    title: "Búsqueda adaptada",
     description:
-      "Todos los profesionales de nuestro directorio están verificados y cuentan con valoraciones reales de clientes.",
+      "Revisamos cada solicitud para buscar profesionales que atiendan el servicio y la localidad indicados.",
   },
   {
     icon: Clock,
-    title: "Atención 24h / Urgencias",
+    title: "Disponibilidad transparente",
     description:
-      "Servicios de emergencia disponibles las 24 horas. Respuesta rápida para cerrajeros, electricistas y fontaneros.",
+      "Si no hay un profesional asignado en ese momento, te lo indicamos y ampliamos la búsqueda.",
   },
   {
     icon: FileText,
-    title: "Presupuestos sin compromiso",
+    title: "Solicitud sin compromiso",
     description:
-      "Solicita presupuestos gratuitos y compara opciones sin compromiso antes de decidirte.",
+      "Explica qué necesitas sin asumir ninguna obligación de contratación.",
   },
   {
     icon: MapPin,
-    title: "Cobertura en 30+ ciudades",
+    title: "Más de 30 localidades",
     description:
-      "Profesionales disponibles en las principales ciudades de España y sus zonas metropolitanas.",
+      "Páginas específicas por servicio y localidad para dirigir correctamente cada petición.",
   },
 ] as const;
 
@@ -93,27 +93,27 @@ export function HomeView() {
             id="hero-heading"
             className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
           >
-            Encuentra Profesionales Verificados{" "}
+            Encuentra el profesional que necesitas{" "}
             <span className="text-primary">Cerca de Ti</span> en España
           </h1>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            El directorio de profesionales de confianza. Compara, elige y
-            contacta con los mejores expertos en servicios
-            profesionales en toda España.
+            Indica el servicio y la localidad. EMBES revisará tu necesidad y
+            buscará opciones entre profesionales que trabajen en la zona.
           </p>
 
           {/* Search bar */}
           <SearchBar />
 
-          {/* Hero Image — LCP optimization with fetchPriority */}
+          {/* Hero image — load eagerly because it is the LCP candidate. */}
           <div className="mt-12 max-w-5xl mx-auto overflow-hidden rounded-xl">
             <Image
               src="/hero-profesionales.png"
-              alt="Profesionales verificados trabajando en España: electricistas, fontaneros, pintores y carpinteros colaborando en un espacio moderno"
-              title="Profesionales verificados en España — Directorio EMBES"
+              alt="Profesionales de distintos servicios trabajando en España"
+              title="Búsqueda de servicios profesionales — EMBES"
               width={1344}
               height={768}
               className="w-full h-auto object-cover"
+              loading="eager"
               fetchPriority="high"
               sizes="(max-width: 768px) 100vw, (max-width: 1280px) 90vw, 1024px"
             />
@@ -142,8 +142,8 @@ export function HomeView() {
             <div className="lg:col-span-2 overflow-hidden rounded-xl">
               <Image
                 src="/trust-verificacion.png"
-                alt="Profesional verificado con credenciales y certificado en el directorio EMBES"
-                title="Verificación de profesionales en EMBES — Solo profesionales de confianza"
+                alt="Profesional revisando la documentación de un servicio"
+                title="Gestión de solicitudes profesionales — EMBES"
                 width={1024}
                 height={1024}
                 className="w-full h-auto object-cover rounded-xl"
@@ -191,22 +191,19 @@ export function HomeView() {
             {featuredServices.map((service: Service) => {
               const Icon = iconMap[service.icon];
               return (
-                <Card
-                  key={service.slug}
-                  className="card-hover transition-all duration-200 cursor-pointer"
-                >
-                  <CardContent className="p-6">
-                    {Icon && (
-                      <Icon className="h-8 w-8 text-primary" />
-                    )}
-                    <h3 className="mt-3 text-base font-semibold">
-                      {service.name}
-                    </h3>
-                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                      {service.description}
-                    </p>
-                  </CardContent>
-                </Card>
+                <Link key={service.slug} href={`/servicios#${service.slug}`}>
+                  <Card className="card-hover h-full transition-all duration-200">
+                    <CardContent className="p-6">
+                      {Icon && <Icon className="h-8 w-8 text-primary" />}
+                      <h3 className="mt-3 text-base font-semibold">
+                        {service.name}
+                      </h3>
+                      <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                        {service.description}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </Link>
               );
             })}
           </div>
@@ -231,8 +228,7 @@ export function HomeView() {
             Localidades Principales
           </h2>
           <p className="mt-3 text-center text-muted-foreground max-w-2xl mx-auto">
-            Encuentra profesionales en las principales ciudades de España y
-            sus alrededores.
+            Consulta qué servicios puedes solicitar en cada zona.
           </p>
           <div className="mt-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {topLocations.map((location) => (
@@ -261,7 +257,7 @@ export function HomeView() {
                 <Image
                   src="/cta-profesional.png"
                   alt="Profesional autónomo con su furgoneta de herramientas listo para trabajar en España"
-                  title="Únete como profesional verificado al directorio EMBES"
+                  title="Colabora como profesional con EMBES"
                   fill
                   className="object-cover"
                   loading="lazy"
@@ -276,12 +272,13 @@ export function HomeView() {
                   ¿Eres profesional?
                 </h2>
                 <p className="mt-4 text-muted-foreground max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  Únete al mayor directorio de profesionales verificados de
-                  España. Aumenta tu visibilidad, recibe solicitudes de
-                  clientes reales y haz crecer tu negocio con EMBES.
+                  Colabora con EMBES para recibir solicitudes de personas que
+                  buscan tu especialidad en las localidades que atiendes.
                 </p>
-                <Button size="lg" className="mt-6 self-center lg:self-start">
-                  Solicita tu perfil
+                <Button asChild size="lg" className="mt-6 self-center lg:self-start">
+                  <a href="mailto:hola@embes.es?subject=Quiero%20colaborar%20como%20profesional">
+                    Quiero colaborar
+                  </a>
                 </Button>
               </CardContent>
             </div>

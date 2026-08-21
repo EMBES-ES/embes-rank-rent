@@ -1,261 +1,134 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Navbar } from '@/components/navbar';
-import { Footer } from '@/components/footer';
+import type { Metadata } from "next";
 import {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbSeparator,
-  BreadcrumbPage,
-} from '@/components/ui/breadcrumb';
+  LegalPageLayout,
+  LegalSection,
+  legalLinkClassName,
+} from "@/components/legal/legal-page-layout";
+import { legalIdentity } from "@/lib/legal-config";
 
 export const metadata: Metadata = {
-  title: 'Política de privacidad | EMBES',
+  title: "Política de privacidad",
   description:
-    'Política de privacidad de EMBES. Información sobre el tratamiento de datos personales, derechos del usuario y contacto.',
+    "Información sobre el tratamiento de datos personales y la analítica sin cookies de EMBES.",
 };
+
+const adsenseEnabled = Boolean(
+  process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID?.trim() &&
+    process.env.NEXT_PUBLIC_ADSENSE_CMP_READY === "true"
+);
 
 export default function PoliticaPrivacidadPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1 py-16 lg:py-24">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
-          <Breadcrumb className="mb-8">
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/">Inicio</Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Política de privacidad</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
+    <LegalPageLayout title="Política de privacidad">
+      <LegalSection title="1. Responsable del tratamiento">
+        <p>
+          El responsable es {legalIdentity.name}, con domicilio en {legalIdentity.address}
+          {legalIdentity.nif ? ` y NIF ${legalIdentity.nif}` : ""}. Puedes contactar
+          mediante {" "}
+          <a
+            href={`mailto:${legalIdentity.email}`}
+            className={legalLinkClassName}
+          >
+            {legalIdentity.email}
+          </a>
+          .
+        </p>
+      </LegalSection>
 
-          {/* Page header */}
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Política de privacidad
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Última actualización: julio de 2025
-          </p>
+      <LegalSection title="2. Datos, finalidades y bases jurídicas">
+        <p>
+          El sitio no ofrece actualmente registro público de usuarios. Cuando
+          solicitas que busquemos un profesional, tratamos tu nombre, correo
+          electrónico, teléfono si decides indicarlo, servicio, localidad y la
+          descripción de la necesidad. También tratamos los datos que envíes
+          voluntariamente por correo electrónico.
+        </p>
+        <p>
+          Utilizamos estos datos para estudiar la solicitud, buscar profesionales
+          que puedan atenderla, facilitar el contacto y responder a tus
+          consultas. La base jurídica es la atención de tu petición y la
+          aplicación de medidas precontractuales; el consentimiento se aplicará
+          cuando sea necesario para una finalidad adicional.
+        </p>
+      </LegalSection>
 
-          <div className="mt-10 space-y-10 text-muted-foreground leading-relaxed">
-            {/* 1. Responsable del tratamiento */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">1. Responsable del tratamiento</h2>
-              <p className="mt-4">
-                El responsable del tratamiento de los datos personales recogidos en
-                esta web es:
-              </p>
-              <ul className="mt-3 list-none space-y-1.5 pl-0">
-                <li>
-                  <strong className="text-foreground">Denominación:</strong>{' '}
-                  Asociación Juvenil EMBES — Empowering Modern Business &amp; Everyday Services
-                </li>
-                <li>
-                  <strong className="text-foreground">Domicilio:</strong>{' '}
-                  Calle Río Adra 24, 5.º C, puerta 9, 12006 Castellón de la Plana (Castellón), España
-                </li>
-                <li>
-                  <strong className="text-foreground">Correo electrónico:</strong>{' '}
-                  <a
-                    href="mailto:hola@embes.es"
-                    className="text-primary hover:underline"
-                  >
-                    hola@embes.es
-                  </a>
-                </li>
-                <li>
-                  <strong className="text-foreground">Registro:</strong>{' '}
-                  Registro de Asociaciones de la Comunitat Valenciana
-                </li>
-              </ul>
-            </section>
+      <LegalSection title="3. Analítica agregada con Umami">
+        <p>
+          EMBES mide el uso básico y el rendimiento del sitio mediante Umami,
+          configurado sin cookies, identificadores persistentes, fingerprinting
+          ni seguimiento entre sitios. Puede registrar URL y título de página,
+          procedencia, idioma, navegador, sistema operativo, dispositivo,
+          resolución, parámetros de campaña y ubicación aproximada.
+        </p>
+        <p>
+          La dirección IP puede utilizarse de forma transitoria para procesar la
+          solicitud y estimar la ubicación, pero Umami no la almacena. La
+          finalidad es obtener métricas agregadas para mejorar contenidos,
+          rendimiento y detección de incidencias. EMBES aplica su interés
+          legítimo en realizar esta medición limitada y respetuosa con la
+          privacidad.
+        </p>
+      </LegalSection>
 
-            {/* 2. Datos que recogemos */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">2. Datos que recogemos</h2>
-              <p className="mt-4">
-                EMBES no dispone de formularios de registro ni de recogida
-                deliberada de datos personales a través de su sitio web. La
-                única información de contacto que manejamos es la dirección de
-                correo electrónico{' '}
-                <a
-                  href="mailto:hola@embes.es"
-                  className="text-primary hover:underline"
-                >
-                  hola@embes.es
-                </a>{' '}
-                que los usuarios pueden utilizar voluntariamente para ponerse en
-                contacto con nosotros.
-              </p>
-            </section>
+      <LegalSection title="4. Conservación y destinatarios">
+        <p>
+          Las solicitudes y comunicaciones se conservan durante el tiempo
+          necesario para gestionarlas y, después, durante los plazos exigidos
+          para atender posibles responsabilidades. Los datos no se venden. Solo
+          se comunican al profesional que pueda atender la petición cuando sea
+          necesario para facilitar el contacto, además de proveedores técnicos
+          o de correo que actúen por cuenta de EMBES y obligaciones legales.
+        </p>
+      </LegalSection>
 
-            {/* 3. Finalidad del tratamiento */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">3. Finalidad del tratamiento</h2>
-              <p className="mt-4">
-                Los datos de contacto (correo electrónico) recibidos a través de
-                comunicaciones voluntarias de los usuarios se utilizan
-                exclusivamente para:
-              </p>
-              <ul className="mt-3 list-disc pl-6 space-y-1.5">
-                <li>Responder a consultas y solicitudes de información.</li>
-                <li>Gestionar la relación con el usuario cuando sea necesario.</li>
-              </ul>
-            </section>
+      <LegalSection title="5. Publicidad">
+        <p>
+          {adsenseEnabled
+            ? "EMBES utiliza Google AdSense. Google y sus proveedores pueden tratar identificadores, datos del dispositivo y actividad relacionada con anuncios conforme a las preferencias recogidas por una plataforma de consentimiento certificada."
+            : "Google AdSense está desactivado en esta versión del sitio, por lo que EMBES no carga sus etiquetas ni solicita anuncios a Google."}
+        </p>
+      </LegalSection>
 
-            {/* 4. Base jurídica */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">4. Base jurídica del tratamiento</h2>
-              <p className="mt-4">
-                El tratamiento de los datos personales se fundamenta en las
-                siguientes bases jurídicas previstas en el Reglamento General de
-                Protección de Datos (RGPD):
-              </p>
-              <ul className="mt-3 list-disc pl-6 space-y-1.5">
-                <li>
-                  <strong className="text-foreground">Art. 6.1.a RGPD</strong> —
-                  Consentimiento del interesado para el tratamiento de sus datos
-                  personales cuando nos contacta voluntariamente.
-                </li>
-                <li>
-                  <strong className="text-foreground">Art. 6.1.f RGPD</strong> —
-                  Interés legítimo del responsable para gestionar comunicaciones
-                  entrantes y mantener la operativa del servicio.
-                </li>
-              </ul>
-            </section>
+      <LegalSection title="6. Derechos de las personas interesadas">
+        <p>
+          Puedes solicitar acceso, rectificación, supresión, oposición,
+          limitación y portabilidad cuando resulten aplicables, escribiendo a {" "}
+          <a
+            href={`mailto:${legalIdentity.email}`}
+            className={legalLinkClassName}
+          >
+            {legalIdentity.email}
+          </a>{" "}
+          e indicando tu solicitud. También puedes reclamar ante la {" "}
+          <a
+            href="https://www.aepd.es"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={legalLinkClassName}
+          >
+            Agencia Española de Protección de Datos
+          </a>
+          .
+        </p>
+      </LegalSection>
 
-            {/* 5. Plazo de conservación */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">5. Plazo de conservación de los datos</h2>
-              <p className="mt-4">
-                Los datos personales se conservarán durante el tiempo necesario
-                para cumplir con la finalidad para la que fueron recogidos y
-                para atender las posibles responsabilidades legales que pudieran
-                derivarse del tratamiento. Una vez cesada la necesidad de
-                conservación, los datos serán suprimidos de forma segura.
-              </p>
-            </section>
+      <LegalSection title="7. Seguridad, menores y terceros">
+        <p>
+          EMBES aplica medidas técnicas y organizativas proporcionadas al riesgo,
+          incluido cifrado TLS en tránsito. Las personas menores de 14 años no
+          deben enviar datos personales sin autorización de quienes ejerzan su
+          patria potestad o tutela. Los sitios enlazados son responsables de sus
+          propias prácticas de privacidad.
+        </p>
+      </LegalSection>
 
-            {/* 6. Cesión a terceros */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">6. Cesión a terceros</h2>
-              <p className="mt-4">
-                EMBES no cede, comunica ni comparte los datos personales de los
-                usuarios con terceros, salvo obligación legal.
-              </p>
-            </section>
-
-            {/* 7. Derechos del interesado */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">7. Derechos del interesado</h2>
-              <p className="mt-4">
-                De acuerdo con el RGPD y la LOPDGDD, puedes ejercer los
-                siguientes derechos en cualquier momento dirigiéndote a{' '}
-                <a
-                  href="mailto:hola@embes.es"
-                  className="text-primary hover:underline"
-                >
-                  hola@embes.es
-                </a>
-                :
-              </p>
-              <ul className="mt-3 list-disc pl-6 space-y-1.5">
-                <li>
-                  <strong className="text-foreground">Acceso:</strong>{' '}
-                  solicitar información sobre los datos personales que tratamos
-                  sobre ti.
-                </li>
-                <li>
-                  <strong className="text-foreground">Rectificación:</strong>{' '}
-                  solicitar la corrección de datos inexactos o incompletos.
-                </li>
-                <li>
-                  <strong className="text-foreground">Supresión:</strong>{' '}
-                  solicitar la eliminación de tus datos personales cuando ya no
-                  sean necesarios.
-                </li>
-                <li>
-                  <strong className="text-foreground">Oposición:</strong>{' '}
-                  oponerte al tratamiento de tus datos por motivos legítimos.
-                </li>
-                <li>
-                  <strong className="text-foreground">Limitación:</strong>{' '}
-                  solicitar la limitación del tratamiento de tus datos en
-                  determinadas circunstancias.
-                </li>
-                <li>
-                  <strong className="text-foreground">Portabilidad:</strong>{' '}
-                  solicitar la recepción de tus datos en formato estructurado,
-                  de uso común y lectura mecánica.
-                </li>
-              </ul>
-            </section>
-
-            {/* 8. Reclamaciones */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">8. Derecho a presentar reclamaciones</h2>
-              <p className="mt-4">
-                Si consideras que el tratamiento de tus datos personales
-                vulnera la normativa vigente, tienes derecho a presentar una
-                reclamación ante la Agencia Española de Protección de Datos
-                (AEPD) a través de su sede electrónica:{' '}
-                <a
-                  href="https://www.aepd.es"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary hover:underline"
-                >
-                  www.aepd.es
-                </a>
-                .
-              </p>
-            </section>
-
-            {/* 9. Analítica */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">9. Analítica web</h2>
-              <p className="mt-4">
-                EMBES utiliza el servicio de analítica web Umami para obtener
-                información sobre el uso del sitio web. Umami recopila datos
-                agregados y anonimizados, como:
-              </p>
-              <ul className="mt-3 list-disc pl-6 space-y-1.5">
-                <li>Páginas visitadas y frecuencia de visitas.</li>
-                <li>Tipo de dispositivo y navegador utilizado.</li>
-                <li>País y región aproximada del visitante.</li>
-              </ul>
-              <p className="mt-4">
-                Estos datos no permiten identificar a ningún usuario individual y
-                se utilizan exclusivamente para mejorar la experiencia y el
-                contenido del sitio web. No se comparten con terceros ni se
-                utilizan con fines publicitarios.
-              </p>
-            </section>
-
-            {/* 10. Modificaciones */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground">10. Modificaciones de la política</h2>
-              <p className="mt-4">
-                EMBES se reserva el derecho de modificar esta política de
-                privacidad para adaptarla a novedades legislativas o cambios en
-                la operativa del sitio. Cualquier modificación será publicada en
-                esta misma página con la fecha de actualización correspondiente.
-              </p>
-            </section>
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
+      <LegalSection title="8. Cambios en esta política">
+        <p>
+          La política podrá actualizarse por cambios técnicos, organizativos o
+          normativos. La versión vigente y su fecha de actualización permanecerán
+          disponibles en esta página.
+        </p>
+      </LegalSection>
+    </LegalPageLayout>
   );
 }

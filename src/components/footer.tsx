@@ -18,9 +18,8 @@ export function Footer() {
               EMBES
             </Link>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-xs">
-              Directorio de profesionales verificados en España. Encuentra el
-              servicio que necesitas, donde lo necesitas. Presupuestos sin
-              compromiso.
+              Solicita servicios profesionales por especialidad y localidad.
+              Si no hay nadie asignado, EMBES busca opciones en tu zona.
             </p>
           </div>
 
@@ -33,7 +32,7 @@ export function Footer() {
               {footerServiceLinks.map((service) => (
                 <li key={service.slug}>
                   <Link
-                    href={`/${service.slug}/castellon`}
+                    href={`/servicios#${service.slug}`}
                     className="text-sm text-muted-foreground hover:text-primary transition-colors"
                   >
                     {service.shortName}
@@ -70,18 +69,18 @@ export function Footer() {
             <ul className="space-y-2" role="list">
               <li>
                 <Link
-                  href="/"
+                  href="/servicios"
                   className="text-sm text-muted-foreground hover:text-primary transition-colors"
                 >
-                  Sobre EMBES
+                  Servicios
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/"
+                  href="/localidades"
                   className="text-sm text-muted-foreground hover:text-primary transition-colors"
                 >
-                  Contacto
+                  Localidades
                 </Link>
               </li>
               <li>

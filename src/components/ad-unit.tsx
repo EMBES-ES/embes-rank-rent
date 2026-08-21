@@ -22,11 +22,13 @@ export function AdUnit({
   format?: 'auto' | 'rectangle' | 'horizontal' | 'vertical';
   className?: string;
 }) {
+  const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID?.trim();
+  const cmpReady = process.env.NEXT_PUBLIC_ADSENSE_CMP_READY === 'true';
   const adRef = useRef<HTMLModElement>(null);
   const pushed = useRef(false);
 
   useEffect(() => {
-    if (pushed.current || !slot || !adRef.current) return;
+    if (pushed.current || !clientId || !cmpReady || !slot || !adRef.current) return;
 
     try {
       const w = window as unknown as Record<string, unknown[]>;
@@ -36,10 +38,10 @@ export function AdUnit({
     } catch {
       // AdSense not loaded (e.g. ad blocker, dev environment)
     }
-  }, [slot]);
+  }, [clientId, cmpReady, slot]);
 
   // Don't render the ins element if no slot is configured
-  if (!slot) {
+  if (!clientId || !cmpReady || !slot) {
     return null;
   }
 
@@ -49,7 +51,7 @@ export function AdUnit({
         ref={adRef}
         className="adsbygoogle"
         style={{ display: 'block' }}
-        data-ad-client="ca-pub-9454248532693119"
+        data-ad-client={clientId}
         data-ad-slot={slot}
         data-ad-format={format}
         data-full-width-responsive="true"

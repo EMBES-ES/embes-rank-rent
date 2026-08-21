@@ -44,6 +44,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { ProfessionalRequestForm } from "@/components/professional-request-form";
 import {
   services,
   locations,
@@ -63,8 +64,11 @@ import {
   getNearbyLocations,
   generateLocationMeta,
   generateLocationIntro,
+  generateLocationStructuredData,
   getLocationServices,
-} from "@/lib/seo-content";
+  serializeJsonLd,
+} from "@/lib/seo";
+import { hasAvailableProfessionals } from "@/lib/professional-availability";
 
 // ─── Icon map ──────────────────────────────────────────────────────
 const iconMap: Record<string, LucideIcon> = {
@@ -89,6 +93,8 @@ export function generateStaticParams() {
   return params;
 }
 
+export const dynamicParams = false;
+
 // ─── Metadata ──────────────────────────────────────────────────────
 interface SlugProps {
   params: Promise<{ slug: string[] }>;
@@ -110,11 +116,13 @@ export async function generateMetadata({ params }: SlugProps): Promise<Metadata>
         title: meta.title,
         description: meta.description,
         type: "website",
+        url: `/${service.slug}/${loc.slug}`,
+        locale: "es_ES",
         images: [{
           url: "/servicio-local.png",
           width: 1344,
           height: 768,
-          alt: `${service.shortName} en ${loc.name} — Profesionales verificados EMBES`,
+          alt: `${service.shortName} en ${loc.name} — Solicitud local con EMBES`,
         }],
       },
       twitter: {
@@ -137,11 +145,13 @@ export async function generateMetadata({ params }: SlugProps): Promise<Metadata>
         title: meta.title,
         description: meta.description,
         type: "website",
+        url: `/${loc.slug}`,
+        locale: "es_ES",
         images: [{
           url: "/ciudad-espana.png",
           width: 1344,
           height: 768,
-          alt: `Profesionales verificados en ${loc.name} — Directorio EMBES`,
+          alt: `Servicios profesionales en ${loc.name} — EMBES`,
         }],
       },
       twitter: {
@@ -158,9 +168,9 @@ export async function generateMetadata({ params }: SlugProps): Promise<Metadata>
 // ─── Main Content Generator ────────────────────────────────────────
 function generateMainContent(service: Service, location: Location): string[] {
   return [
-    `El servicio de ${service.name.toLowerCase()} abarca todas las necesidades relacionadas con ${service.description.toLowerCase().replace(".", "")}. En EMBES, conectamos a usuarios con profesionales certificados que cuentan con la experiencia y las herramientas necesarias para resolver cualquier situación, desde las intervenciones más rutinarias hasta los casos más complejos que requieren una atención especializada.`,
-    `En ${location.name}, provincia de ${location.province} (${location.community}), la demanda de ${service.shortName.toLowerCase()} ha crecido de forma sostenida en los últimos años. La comunidad local valora la proximidad y la confianza que aportan los profesionales verificados, y por eso EMBES trabaja cada día para ampliar su red de especialistas en toda la zona, garantizando cobertura tanto en el casco urbano como en las áreas circundantes.`,
-    `A través de EMBES, solicitar ${service.shortName.toLowerCase()} en ${location.name} es un proceso sencillo y transparente. Solo tienes que describir tu necesidad, recibirás presupuestos sin compromiso de hasta tres profesionales verificados y podrás comparar valoraciones y precios antes de tomar tu decisión. Todo el proceso se gestiona de forma segura y sin intermediarios ocultos, para que tengas la tranquilidad de contratar con garantías.`,
+    `${service.description} La solicitud de esta página está dirigida a trabajos que deban realizarse en ${location.name} y su entorno dentro de la provincia de ${location.province}.`,
+    `EMBES actúa como intermediario: recibe la necesidad, comprueba qué profesionales pueden desplazarse o prestar el servicio en ${location.name} y facilita el contacto cuando encuentra una opción compatible. La disponibilidad puede variar según el tipo de trabajo y la fecha solicitada.`,
+    `Para iniciar la búsqueda, describe el trabajo, indica una forma de contacto y envía el formulario. Cada profesional establece directamente sus precios, plazos y condiciones; enviar la solicitud no implica aceptar ningún presupuesto.`,
   ];
 }
 
@@ -185,34 +195,24 @@ function ChevronDownIcon({ className }: { className?: string }) {
 
 // ─── Service-Location Landing Page ─────────────────────────────────
 function ServiceLocationPage({ service, location }: { service: Service; location: Location }) {
-  const intro = generateIntro(service, location);
+  const professionalAvailable = hasAvailableProfessionals(
+    service.slug,
+    location.slug
+  );
+  const intro = generateIntro(service, location, professionalAvailable);
   const benefits = generateBenefits(service, location);
-  const faqItems = generateFAQ(service, location);
+  const faqItems = generateFAQ(service, location, professionalAvailable);
   const structuredData = generateStructuredData(service, location);
   const relatedServices = getRelatedServices(service);
-  const nearbyLocations = getNearbyLocations(service, location);
+  const nearbyLocations = getNearbyLocations(location);
   const otherServices = services.filter((s) => s.slug !== service.slug);
-
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  };
 
   return (
     <>
       {/* Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
 
       <div className="flex-1">
@@ -229,7 +229,9 @@ function ServiceLocationPage({ service, location }: { service: Service; location
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
-                    <Link href="/">{service.shortName}</Link>
+                    <Link href={`/${location.slug}`}>
+                      Profesionales en {location.name}
+                    </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
@@ -243,7 +245,7 @@ function ServiceLocationPage({ service, location }: { service: Service; location
           </div>
         </nav>
 
-        <main>
+        <main id="main-content">
           {/* H1 + Intro */}
           <section aria-labelledby="hero-h1" className="py-12 lg:py-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -255,21 +257,34 @@ function ServiceLocationPage({ service, location }: { service: Service; location
                     className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
                   >
                     {service.shortName} en {location.name}{" "}
-                    <span className="text-primary">— Profesionales Verificados</span>
+                    <span className="text-primary">— Solicita una búsqueda local</span>
                   </h1>
                   <p className="mt-6 text-lg text-muted-foreground max-w-3xl leading-relaxed">
                     {intro}
                   </p>
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <Button asChild size="lg">
+                      <a href="#solicitar-profesional">
+                        Pedir que busquemos un profesional
+                      </a>
+                    </Button>
+                    <Badge variant="secondary">
+                      {professionalAvailable
+                        ? "Disponibilidad por confirmar"
+                        : "Búsqueda abierta en esta zona"}
+                    </Badge>
+                  </div>
                 </div>
                 {/* Hero Image */}
                 <div className="lg:col-span-2 overflow-hidden rounded-xl">
                   <Image
                     src="/servicio-local.png"
-                    alt={`${service.shortName} profesional trabajando en ${location.name}, ${location.province} (${location.community})`}
-                    title={`${service.shortName} en ${location.name} — Profesionales verificados EMBES`}
+                    alt={`Imagen relacionada con ${service.shortName.toLowerCase()} en ${location.name}, ${location.province}`}
+                    title={`${service.shortName} en ${location.name} — EMBES`}
                     width={1344}
                     height={768}
                     className="w-full h-auto object-cover rounded-xl"
+                    loading="eager"
                     fetchPriority="high"
                     sizes="(max-width: 1024px) 100vw, 40vw"
                   />
@@ -322,13 +337,13 @@ function ServiceLocationPage({ service, location }: { service: Service; location
           {/* Main Content 2-col */}
           <section aria-labelledby="content-h2" className="py-12 lg:py-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <h2 id="content-h2" className="sr-only">
-                Sobre {service.name} en {location.name}
-              </h2>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Left: Content */}
                 <article className="lg:col-span-2">
-                  <h2 className="text-2xl font-bold tracking-tight mb-6">
+                  <h2
+                    id="content-h2"
+                    className="text-2xl font-bold tracking-tight mb-6"
+                  >
                     Sobre el servicio de {service.name} en {location.name}
                   </h2>
                   <div className="space-y-4 text-muted-foreground leading-relaxed">
@@ -340,18 +355,18 @@ function ServiceLocationPage({ service, location }: { service: Service; location
 
                 {/* Right: CTA + Related */}
                 <aside className="lg:sticky lg:top-20 self-start space-y-6">
-                  <Card className="bg-primary/10 border-primary/20">
-                    <CardContent className="p-6 text-center">
-                      <h3 className="font-semibold text-lg mb-2">
-                        ¿Necesitas {service.shortName} en {location.name}?
-                      </h3>
-                      <p className="text-sm text-muted-foreground mb-4">
-                        Solicita presupuestos gratuitos de profesionales
-                        verificados.
-                      </p>
-                      <Button size="lg" className="w-full">
-                        Solicitar presupuesto gratuito
-                      </Button>
+                  <Card
+                    id="solicitar-profesional"
+                    className="scroll-mt-20 bg-primary/10 border-primary/20"
+                  >
+                    <CardContent className="p-6">
+                      <ProfessionalRequestForm
+                        serviceSlug={service.slug}
+                        serviceName={service.shortName}
+                        locationSlug={location.slug}
+                        locationName={location.name}
+                        hasAvailableProfessionals={professionalAvailable}
+                      />
                     </CardContent>
                   </Card>
 
@@ -495,12 +510,17 @@ function ServiceLocationPage({ service, location }: { service: Service; location
 // ─── Location Hub Page ────────────────────────────────────────────
 function LocationHubPage({ location }: { location: Location }) {
   const locServices = getLocationServices(location);
+  const structuredData = generateLocationStructuredData(location);
   const nearbyLocs = locations.filter(
     (l) => l.community === location.community && l.slug !== location.slug
   );
 
   return (
     <div className="flex-1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       {/* Breadcrumb */}
       <nav aria-label="Ruta de navegación" className="border-b border-border/40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3">
@@ -520,7 +540,7 @@ function LocationHubPage({ location }: { location: Location }) {
         </div>
       </nav>
 
-      <main>
+      <main id="main-content">
         {/* Header */}
         <section aria-labelledby="loc-h1" className="py-12 lg:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -541,7 +561,7 @@ function LocationHubPage({ location }: { location: Location }) {
                 >
                   {location.name}{" "}
                   <span className="text-primary">
-                    — Directorio de Profesionales Verificados
+                    — Solicita profesionales en tu zona
                   </span>
                 </h1>
                 <p className="mt-6 text-lg text-muted-foreground max-w-3xl leading-relaxed">
@@ -552,11 +572,12 @@ function LocationHubPage({ location }: { location: Location }) {
               <div className="lg:col-span-2 overflow-hidden rounded-xl">
                 <Image
                   src="/ciudad-espana.png"
-                  alt={`Vista de ${location.name}, ${location.province} (${location.community}) — Ciudad con profesionales verificados EMBES`}
-                  title={`Directorio de profesionales en ${location.name} — EMBES`}
+                  alt={`Vista de ${location.name}, ${location.province} (${location.community})`}
+                  title={`Servicios profesionales en ${location.name} — EMBES`}
                   width={1344}
                   height={768}
                   className="w-full h-auto object-cover rounded-xl"
+                  loading="eager"
                   fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                 />
@@ -576,7 +597,7 @@ function LocationHubPage({ location }: { location: Location }) {
               id="services-h2"
               className="text-2xl sm:text-3xl font-bold tracking-tight mb-8"
             >
-              Servicios disponibles en {location.name}
+              Servicios que puedes solicitar en {location.name}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {locServices.map((s) => {

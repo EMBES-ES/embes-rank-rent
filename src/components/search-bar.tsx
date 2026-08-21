@@ -17,6 +17,11 @@ interface Suggestion {
   sub?: string;
 }
 
+interface SearchErrors {
+  service?: string;
+  location?: string;
+}
+
 // ─── Fuzzy helpers ─────────────────────────────────────────────────
 function normalize(s: string) {
   return s
@@ -90,6 +95,7 @@ export function SearchBar() {
   const [activeLocationIdx, setActiveLocationIdx] = useState(-1);
   const [showServiceDrop, setShowServiceDrop] = useState(false);
   const [showLocationDrop, setShowLocationDrop] = useState(false);
+  const [errors, setErrors] = useState<SearchErrors>({});
 
   const serviceRef = useRef<HTMLDivElement>(null);
   const locationRef = useRef<HTMLDivElement>(null);
@@ -126,32 +132,46 @@ export function SearchBar() {
     (e: React.FormEvent) => {
       e.preventDefault();
 
+      const serviceValue = serviceQuery.trim();
+      const locationValue = locationQuery.trim();
+
+      if (!serviceValue || !locationValue) {
+        setErrors({
+          service: serviceValue ? undefined : 'Indica qué servicio necesitas.',
+          location: locationValue ? undefined : 'Indica una localidad.',
+        });
+        return;
+      }
+
       // Find best service match
       const svc = services.find(
         (s) =>
-          includes(s.name, serviceQuery) ||
-          includes(s.shortName, serviceQuery) ||
-          includes(s.slug, serviceQuery)
-      );
+          normalize(s.name) === normalize(serviceValue) ||
+          normalize(s.shortName) === normalize(serviceValue) ||
+          normalize(s.slug.replace(/-/g, ' ')) === normalize(serviceValue)
+      ) ?? services.find((s) => s.slug === serviceSuggestions[0]?.slug);
 
       // Find best location match
       const loc = locations.find(
         (l) =>
-          includes(l.name, locationQuery) ||
-          includes(l.province, locationQuery) ||
-          includes(l.slug, locationQuery)
-      );
+          normalize(l.name) === normalize(locationValue) ||
+          normalize(l.slug.replace(/-/g, ' ')) === normalize(locationValue)
+      ) ?? locations.find((l) => l.slug === locationSuggestions[0]?.slug);
 
-      if (svc && loc) {
-        router.push(`/${svc.slug}/${loc.slug}`);
-      } else if (loc) {
-        router.push(`/${loc.slug}`);
-      } else if (svc) {
-        // No location → go to service in a default city (first location)
-        router.push(`/${svc.slug}/${locations[0].slug}`);
+      const nextErrors: SearchErrors = {
+        service: svc ? undefined : 'Selecciona un servicio de la lista.',
+        location: loc ? undefined : 'Selecciona una localidad cubierta.',
+      };
+
+      if (!svc || !loc) {
+        setErrors(nextErrors);
+        return;
       }
+
+      setErrors({});
+      router.push(`/${svc.slug}/${loc.slug}`);
     },
-    [serviceQuery, locationQuery, router]
+    [serviceQuery, locationQuery, serviceSuggestions, locationSuggestions, router]
   );
 
   // Keyboard nav for service dropdown
@@ -207,6 +227,7 @@ export function SearchBar() {
               value={serviceQuery}
               onChange={(e) => {
                 setServiceQuery(e.target.value);
+                setErrors((current) => ({ ...current, service: undefined }));
                 setActiveServiceIdx(-1);
                 setShowServiceDrop(true);
               }}
@@ -214,10 +235,17 @@ export function SearchBar() {
               onKeyDown={handleServiceKeyDown}
               autoComplete="off"
               aria-label="Tipo de servicio"
+              aria-invalid={Boolean(errors.service)}
+              aria-describedby={errors.service ? "service-search-error" : undefined}
               aria-expanded={showServiceDrop}
               aria-autocomplete="list"
               aria-activedescendant={activeServiceIdx >= 0 ? `service-sug-${activeServiceIdx}` : undefined}
             />
+            {errors.service && (
+              <p id="service-search-error" className="mt-1 px-1 text-xs text-destructive">
+                {errors.service}
+              </p>
+            )}
             {showServiceDrop && serviceSuggestions.length > 0 && (
               <ul
                 className="absolute top-full left-0 right-0 z-50 mt-1 max-h-60 overflow-y-auto rounded-lg border bg-popover p-1 shadow-lg"
@@ -253,6 +281,7 @@ export function SearchBar() {
               value={locationQuery}
               onChange={(e) => {
                 setLocationQuery(e.target.value);
+                setErrors((current) => ({ ...current, location: undefined }));
                 setActiveLocationIdx(-1);
                 setShowLocationDrop(true);
               }}
@@ -260,10 +289,17 @@ export function SearchBar() {
               onKeyDown={handleLocationKeyDown}
               autoComplete="off"
               aria-label="Ciudad o localidad"
+              aria-invalid={Boolean(errors.location)}
+              aria-describedby={errors.location ? "location-search-error" : undefined}
               aria-expanded={showLocationDrop}
               aria-autocomplete="list"
               aria-activedescendant={activeLocationIdx >= 0 ? `location-sug-${activeLocationIdx}` : undefined}
             />
+            {errors.location && (
+              <p id="location-search-error" className="mt-1 px-1 text-xs text-destructive">
+                {errors.location}
+              </p>
+            )}
             {showLocationDrop && locationSuggestions.length > 0 && (
               <ul
                 className="absolute top-full left-0 right-0 z-50 mt-1 max-h-60 overflow-y-auto rounded-lg border bg-popover p-1 shadow-lg"

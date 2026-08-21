@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 
 export function LocalidadesView() {
   return (
-    <main>
+    <div>
       {/* Header Section */}
       <section aria-labelledby="localidades-heading" className="py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -18,29 +18,24 @@ export function LocalidadesView() {
             id="localidades-heading"
             className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
           >
-            Encuentra Profesionales por Localidad en Toda España
+            Solicita Profesionales por Localidad en Toda España
           </h1>
 
           <div className="mt-6 space-y-4 text-muted-foreground text-lg max-w-3xl">
             <p>
-              EMBES te conecta con profesionales verificados en más de 30
-              localidades de toda España. Nuestro directorio está optimizado a
-              nivel local para que encuentres el servicio que necesitas
-              exactamente en tu zona, con profesionales de confianza y
-              valoraciones reales.
+              EMBES gestiona solicitudes de servicios profesionales en más de
+              30 localidades. Cada ciudad dispone de páginas específicas por
+              especialidad para que puedas explicar qué necesitas en tu zona.
             </p>
             <p>
-              Cada ubicación cuenta con un catálogo completo de servicios
-              profesionales, desde emergencias 24 horas hasta reformas
-              integrales, clases particulares y servicios de salud. Todos los
-              profesionales de nuestra red han pasado un proceso de verificación
-              que garantiza su experiencia y profesionalidad.
+              Cada ubicación recoge las categorías que cubrimos, desde trabajos
+              del hogar hasta formación, bienestar y servicios de salud. La
+              disponibilidad real se confirma al revisar cada solicitud.
             </p>
             <p>
               Explora las comunidades autónomas a continuación y accede al
-              directorio completo de servicios disponibles en cada zona. Puedes
-              consultar cerrajeros, fontaneros, electricistas, pintores y
-              muchos más profesionales en cualquier ciudad de nuestra red.
+              catálogo de servicios de cada zona. Si aún no hay un profesional
+              asignado, puedes pedir a EMBES que amplíe la búsqueda.
             </p>
           </div>
         </div>
@@ -94,7 +89,7 @@ export function LocalidadesView() {
                             variant="secondary"
                             className="text-xs"
                           >
-                            Alta demanda en {service.shortName.toLowerCase()}
+                            Solicita {service.shortName.toLowerCase()}
                           </Badge>
                         );
                       })}
@@ -106,6 +101,6 @@ export function LocalidadesView() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

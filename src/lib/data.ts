@@ -38,7 +38,7 @@ export const services: Service[] = [
     name: "Cerrajería profesional",
     shortName: "Cerrajeros",
     description:
-      "Apertura de puertas, cambio de cerraduras, instalación de cilindros de seguridad y blindajes. Servicio urgente disponible 24 horas.",
+      "Apertura de puertas, cambio de cerraduras, instalación de cilindros de seguridad y blindajes. Solicitudes programadas y urgentes según disponibilidad.",
     icon: "KeyRound",
     cluster: "emergencias",
   },
@@ -56,7 +56,7 @@ export const services: Service[] = [
     name: "Fontanería y saneamiento",
     shortName: "Fontanería",
     description:
-      "Reparación de fugas, instalación de tuberías, desatascos, calderas y sistemas de calefacción. Profesionales con garantía.",
+      "Reparación de fugas, instalación de tuberías, desatascos, calderas y sistemas de calefacción.",
     icon: "Droplets",
     cluster: "emergencias",
   },
@@ -74,7 +74,7 @@ export const services: Service[] = [
     name: "Pintura y decoración de interiores",
     shortName: "Pintores",
     description:
-      "Pintura de paredes, techos, fachadas, empapelados y tratamientos decorativos. Acabados profesionales con materiales de primera calidad.",
+      "Pintura de paredes, techos, fachadas, empapelados y tratamientos decorativos.",
     icon: "PaintBucket",
     cluster: "reformas",
   },
@@ -137,7 +137,7 @@ export const services: Service[] = [
     name: "Entrenamiento personal",
     shortName: "Entrenadores personales",
     description:
-      "Entrenadores certificados para preparación física, pérdida de peso, hipertrofia y planes nutricionales personalizados.",
+      "Entrenamiento para preparación física, pérdida de peso, hipertrofia y planificación de hábitos deportivos.",
     icon: "Dumbbell",
     cluster: "educacion",
   },
@@ -173,7 +173,7 @@ export const services: Service[] = [
     name: "Clases y formación diversa",
     shortName: "Clases",
     description:
-      "Formación en idiomas, informática, cocina, manualidades y más. Academias y profesores verificados en tu zona.",
+      "Formación en idiomas, informática, cocina, manualidades y más. Solicitudes para academias y profesores de tu zona.",
     icon: "Pencil",
     cluster: "educacion",
   },
@@ -183,9 +183,9 @@ export const services: Service[] = [
 export const clusters: ServiceCluster[] = [
   {
     id: "emergencias",
-    name: "Emergencias 24h",
+    name: "Averías y emergencias",
     description:
-      "Servicios de intervención urgente disponibles las 24 horas del día. Profesionales que acuden a tu domicilio en menos de 60 minutos para resolver averías y emergencias.",
+      "Solicitudes para averías y emergencias del hogar. La atención y el tiempo de respuesta dependen de la disponibilidad confirmada para cada zona.",
     icon: "ShieldAlert",
     services: services.filter((s) => s.cluster === "emergencias"),
   },
@@ -193,7 +193,7 @@ export const clusters: ServiceCluster[] = [
     id: "salud",
     name: "Salud y Cuidado",
     description:
-      "Profesionales de la salud, el bienestar y la atención personal. Centros y especialistas verificados que garantizan la mejor atención para ti y los tuyos.",
+      "Solicitudes relacionadas con salud, bienestar y atención personal. Las credenciales y condiciones deben confirmarse con cada profesional.",
     icon: "HeartPulse",
     services: services.filter((s) => s.cluster === "salud"),
   },
@@ -201,7 +201,7 @@ export const clusters: ServiceCluster[] = [
     id: "reformas",
     name: "Reformas y Hogar",
     description:
-      "Especialistas en mejora, reparación y mantenimiento del hogar. Desde pequeñas reparaciones hasta reformas integrales con presupuesto sin compromiso.",
+      "Servicios de mejora, reparación y mantenimiento del hogar, desde pequeños trabajos hasta reformas integrales.",
     icon: "Home",
     services: services.filter((s) => s.cluster === "reformas"),
   },
@@ -362,12 +362,12 @@ export const topLocations = [
   { name: "Castellón", slug: "castellon" },
   { name: "València", slug: "valencia" },
   { name: "Granada", slug: "granada" },
-  { name: "Madrid", slug: "alcorcon" },
-  { name: "Barcelona", slug: "badalona" },
+  { name: "Alcorcón", slug: "alcorcon" },
+  { name: "Badalona", slug: "badalona" },
   { name: "Marbella", slug: "marbella" },
   { name: "Santander", slug: "santander" },
-  { name: "Sevilla", slug: "huelva" },
-  { name: "Baleares", slug: "mallorca" },
+  { name: "Huelva", slug: "huelva" },
+  { name: "Palma de Mallorca", slug: "mallorca" },
   { name: "Toledo", slug: "toledo" },
   { name: "Santiago", slug: "santiago-compostela" },
   { name: "Logroño", slug: "logrono" },
